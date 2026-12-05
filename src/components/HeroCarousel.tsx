@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ArrowLeft, ArrowRight, ChevronRight, Leaf } from "lucide-react";
 
 const baseUrl = import.meta.env.BASE_URL;
+const AUTOPLAY_INTERVAL_MS = 5000;
 
 const slides = [
   {
@@ -29,27 +30,7 @@ const slides = [
 
 export function HeroCarousel() {
   const [active, setActive] = useState(0);
-  const [loaded, setLoaded] = useState(() => new Set([0]));
-  const [hovered, setHovered] = useState(false);
-  const [interactionPaused, setInteractionPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const resumeTimer = useRef<number | null>(null);
-
-  const loadAndShow = useCallback(
-    (index: number) => {
-      if (loaded.has(index)) {
-        setActive(index);
-        return;
-      }
-      const image = new Image();
-      image.src = slides[index].src;
-      image.onload = () => {
-        setLoaded((current) => new Set(current).add(index));
-        setActive(index);
-      };
-    },
-    [loaded],
-  );
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -60,32 +41,11 @@ export function HeroCarousel() {
   }, []);
 
   useEffect(() => {
-    const next = (active + 1) % slides.length;
-    if (loaded.has(next)) return;
-    const image = new Image();
-    image.src = slides[next].src;
-    image.onload = () => setLoaded((current) => new Set(current).add(next));
-  }, [active, loaded]);
-
-  useEffect(() => {
-    if (reducedMotion || hovered || interactionPaused) return;
-    const interval = window.setInterval(() => loadAndShow((active + 1) % slides.length), 7000);
-    return () => window.clearInterval(interval);
-  }, [active, hovered, interactionPaused, loadAndShow, reducedMotion]);
-
-  useEffect(
-    () => () => {
-      if (resumeTimer.current) window.clearTimeout(resumeTimer.current);
-    },
-    [],
-  );
-
-  const interact = (index: number) => {
-    setInteractionPaused(true);
-    if (resumeTimer.current) window.clearTimeout(resumeTimer.current);
-    loadAndShow(index);
-    resumeTimer.current = window.setTimeout(() => setInteractionPaused(false), 12000);
-  };
+    const timer = window.setTimeout(() => {
+      setActive((current) => (current + 1) % slides.length);
+    }, AUTOPLAY_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [active]);
 
   return (
     <section
@@ -93,26 +53,21 @@ export function HeroCarousel() {
       id="home"
       aria-roledescription="carousel"
       aria-label="AgriSense Ethiopia agricultural photography"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
     >
       <div className="carousel-slides" aria-live="off">
-        {slides.map(
-          (slide, index) =>
-            loaded.has(index) && (
-              <img
-                key={slide.src}
-                className={`carousel-slide ${index === active ? "active" : ""}`}
-                src={slide.src}
-                alt={index === active ? slide.alt : ""}
-                aria-hidden={index !== active}
-                loading={index === 0 ? "eager" : "lazy"}
-                fetchPriority={index === 0 ? "high" : "auto"}
-                decoding="async"
-                style={{ objectPosition: slide.position }}
-              />
-            ),
-        )}
+        {slides.map((slide, index) => (
+          <img
+            key={slide.src}
+            className={`carousel-slide ${index === active ? "active" : ""}`}
+            src={slide.src}
+            alt={index === active ? slide.alt : ""}
+            aria-hidden={index !== active}
+            loading="eager"
+            fetchPriority={index === 0 ? "high" : "auto"}
+            decoding="async"
+            style={{ objectPosition: slide.position }}
+          />
+        ))}
       </div>
       <div className="carousel-overlay" />
       <div className="public-container carousel-content">
@@ -148,7 +103,7 @@ export function HeroCarousel() {
             <button
               key={slide.src}
               className={index === active ? "active" : ""}
-              onClick={() => interact(index)}
+              onClick={() => setActive(index)}
               aria-label={`Show slide ${index + 1}`}
               aria-current={index === active ? "true" : undefined}
             >
@@ -158,7 +113,7 @@ export function HeroCarousel() {
         </div>
         <div className="carousel-controls">
           <button
-            onClick={() => interact((active - 1 + slides.length) % slides.length)}
+            onClick={() => setActive((active - 1 + slides.length) % slides.length)}
             aria-label="Previous image"
           >
             <ArrowLeft size={18} />
@@ -166,7 +121,7 @@ export function HeroCarousel() {
           <span>
             {String(active + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
           </span>
-          <button onClick={() => interact((active + 1) % slides.length)} aria-label="Next image">
+          <button onClick={() => setActive((active + 1) % slides.length)} aria-label="Next image">
             <ArrowRight size={18} />
           </button>
         </div>
