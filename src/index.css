@@ -3163,7 +3163,7 @@
   color: #fff;
   background:
     linear-gradient(180deg, #0a2e1a50, #092819d9),
-    url("/agrisense-hero.jpg") center/cover no-repeat;
+    url("./assets/agrisense-hero.jpg") center/cover no-repeat;
 }
 .auth-visual:after {
   content: "";

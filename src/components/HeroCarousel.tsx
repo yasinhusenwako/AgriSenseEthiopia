@@ -2,24 +2,26 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ArrowLeft, ArrowRight, ChevronRight, Leaf } from "lucide-react";
 
+const baseUrl = import.meta.env.BASE_URL;
+
 const slides = [
   {
-    src: "/hero-slide-1.webp",
+    src: `${baseUrl}hero-slide-1.webp`,
     alt: "Ethiopian farmers harvesting tomatoes in a green highland field",
     position: "center center",
   },
   {
-    src: "/hero-slide-2.webp",
+    src: `${baseUrl}hero-slide-2.webp`,
     alt: "Ethiopian farmers sorting freshly harvested tomatoes beside wooden crates",
     position: "center center",
   },
   {
-    src: "/hero-slide-3.webp",
+    src: `${baseUrl}hero-slide-3.webp`,
     alt: "Ethiopian horticultural farmers harvesting tomatoes in the countryside",
     position: "center center",
   },
   {
-    src: "/hero-slide-4.webp",
+    src: `${baseUrl}hero-slide-4.webp`,
     alt: "Ethiopian farmers collecting tomatoes in field crates",
     position: "center center",
   },
