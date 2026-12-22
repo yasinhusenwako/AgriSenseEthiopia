@@ -118,7 +118,7 @@ export function AppShell() {
     localStorage.removeItem("agrisense-role");
     setProfileOpen(false);
     setMobileOpen(false);
-    navigate("/login");
+    navigate("/");
   };
   const searchItems = nav[role]
     .filter((item) => item.label.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -340,7 +340,7 @@ export function AppShell() {
                     </span>
                     <div>
                       <b>Logout</b>
-                      <small>Return to demonstration login</small>
+                      <small>Return to landing page</small>
                     </div>
                   </button>
                 </div>
